@@ -35,33 +35,22 @@ class FormationsController extends AbstractController {
     #[Route('/formations', name: 'formations')]
     public function index(): Response{
         $formations = $this->formationRepository->findAll();
-        $categories = $this->categorieRepository->findAll();
-        return $this->render("pages/formations.html.twig", [
-            'formations' => $formations,
-            'categories' => $categories
-        ]);
+        return $this->renderFormationList($formations);
     }
 
     #[Route('/formations/tri/{champ}/{ordre}/{table}', name: 'formations.sort')]
     public function sort($champ, $ordre, $table=""): Response{
         $formations = $this->formationRepository->findAllOrderBy($champ, $ordre, $table);
-        $categories = $this->categorieRepository->findAll();
-        return $this->render("pages/formations.html.twig", [
-            'formations' => $formations,
-            'categories' => $categories
-        ]);
+        return $this->renderFormationList($formations);
     }     
 
     #[Route('/formations/recherche/{champ}/{table}', name: 'formations.findallcontain')]
     public function findAllContain($champ, Request $request, $table=""): Response{
         $valeur = $request->get("recherche");
         $formations = $this->formationRepository->findByContainValue($champ, $valeur, $table);
-        $categories = $this->categorieRepository->findAll();
-        return $this->render("pages/formations.html.twig", [
-            'formations' => $formations,
-            'categories' => $categories,
+        return $this->renderFormationList($formations, [
             'valeur' => $valeur,
-            'table' => $table
+            'table' => $table,
         ]);
     }  
 
@@ -73,4 +62,15 @@ class FormationsController extends AbstractController {
         ]);        
     }   
     
+    /**
+     * Factorise les paramètres communs aux vues des formations.
+     */
+    private function renderFormationList(array $formations, array $options = []): Response
+    {
+        return $this->render('pages/formations.html.twig', array_merge([
+            'formations' => $formations,
+            'categories' => $this->categorieRepository->findAll(),
+        ], $options));
+    }
+
 }

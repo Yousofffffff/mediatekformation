@@ -95,16 +95,18 @@ class Playlist
     /**
      * @return Collection<int, string>
      */
-    public function getCategoriesPlaylist() : Collection
+    public function getCategoriesPlaylist(): Collection
     {
         $categories = new ArrayCollection();
-        foreach($this->formations as $formation){
-            $categoriesFormation = $formation->getCategories();
-            foreach($categoriesFormation as $categorieFormation)
-            if(!$categories->contains($categorieFormation->getName())){
-                $categories[] = $categorieFormation->getName();
+        foreach ($this->formations as $formation) {
+            foreach ($formation->getCategories() as $categorie) {
+                $nom = $categorie->getName();
+                if (!$categories->contains($nom)) {
+                    $categories->add($nom);
+                }
             }
         }
+
         return $categories;
     }
         

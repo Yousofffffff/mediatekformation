@@ -36,50 +36,46 @@ class PlaylistsController extends AbstractController {
     
     function __construct(PlaylistRepository $playlistRepository, 
             CategorieRepository $categorieRepository,
-            FormationRepository $formationRespository) {
+            FormationRepository $formationRepository) {
         $this->playlistRepository = $playlistRepository;
         $this->categorieRepository = $categorieRepository;
-        $this->formationRepository = $formationRespository;
+        $this->formationRepository = $formationRepository;
     }
     
-    /**
-     * @Route("/playlists", name="playlists")
-     * @return Response
-     */
     #[Route('/playlists', name: 'playlists')]
-    public function index(): Response{
-        $playlists = $this->playlistRepository->findAllOrderByName('ASC');
-        $categories = $this->categorieRepository->findAll();
-        return $this->render("pages/playlists.html.twig", [
-            'playlists' => $playlists,
-            'categories' => $categories            
-        ]);
+    public function index(): Response
+    {
+        return $this->renderPlaylistList(
+            $this->playlistRepository->findAllOrderByName('ASC')
+        );
     }
 
     #[Route('/playlists/tri/{champ}/{ordre}', name: 'playlists.sort')]
-    public function sort($champ, $ordre): Response{
-        switch($champ){
-            case "name":
-                $playlists = $this->playlistRepository->findAllOrderByName($ordre);
-                break;
+    public function sort(string $champ, string $ordre): Response
+    {
+        $ordre = strtoupper($ordre);
+        if (!in_array($ordre, ['ASC', 'DESC'], true)) {
+            throw $this->createNotFoundException('Ordre de tri invalide.');
         }
-        $categories = $this->categorieRepository->findAll();
-        return $this->render("pages/playlists.html.twig", [
-            'playlists' => $playlists,
-            'categories' => $categories            
-        ]);
-    }          
+
+        if ($champ === 'name') {
+            $playlists = $this->playlistRepository->findAllOrderByName($ordre);
+        } elseif ($champ === 'formations') {
+            $playlists = $this->playlistRepository->findAllOrderByFormationCount($ordre);
+        } else {
+            throw $this->createNotFoundException('Champ de tri inconnu.');
+        }
+
+        return $this->renderPlaylistList($playlists);
+    }
 
     #[Route('/playlists/recherche/{champ}/{table}', name: 'playlists.findallcontain')]
     public function findAllContain($champ, Request $request, $table=""): Response{
         $valeur = $request->get("recherche");
         $playlists = $this->playlistRepository->findByContainValue($champ, $valeur, $table);
-        $categories = $this->categorieRepository->findAll();
-        return $this->render("pages/playlists.html.twig", [
-            'playlists' => $playlists,
-            'categories' => $categories,            
+        return $this->renderPlaylistList($playlists, [
             'valeur' => $valeur,
-            'table' => $table
+            'table' => $table,
         ]);
     }  
 
@@ -95,4 +91,19 @@ class PlaylistsController extends AbstractController {
         ]);        
     }       
     
+    /**
+     * Centralise les données communes de la page des playlists.
+     *
+     * @param array $playlists
+     * @param array $options
+     */
+    private function renderPlaylistList(array $playlists, array $options = []): Response
+    {
+        return $this->render('pages/playlists.html.twig', array_merge([
+            'playlists' => $playlists,
+            'categories' => $this->categorieRepository->findAll(),
+        ], $options));
+    }
+
+
 }

@@ -44,6 +44,29 @@ class PlaylistRepository extends ServiceEntityRepository
     } 
 	
     /**
+     * Retourne les playlists triées selon leur nombre de formations.
+     * Le champ calculé reste caché dans le résultat Doctrine.
+     *
+     * @return Playlist[]
+     */
+    public function findAllOrderByFormationCount(string $ordre): array
+    {
+        $ordre = strtoupper($ordre);
+        if (!in_array($ordre, ['ASC', 'DESC'], true)) {
+            throw new \InvalidArgumentException('Ordre de tri invalide.');
+        }
+
+        return $this->createQueryBuilder('p')
+            ->leftJoin('p.formations', 'f')
+            ->addSelect('COUNT(f.id) AS HIDDEN formationsCount')
+            ->groupBy('p.id')
+            ->orderBy('formationsCount', $ordre)
+            ->addOrderBy('p.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Enregistrements dont un champ contient une valeur
      * ou tous les enregistrements si la valeur est vide
      * @param type $champ

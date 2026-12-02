@@ -5,11 +5,11 @@
             <h4 class="text-info mt-5">{{ playlist.name }}</h4>
             <strong>catégories : </strong>
                 <!-- boucle pour afficher les catégories -->
-                {% set anccategorie = '' %}
                 {% for playlist in playlistcategories %}
                     {{ playlist.name }}&nbsp;
                 {% endfor %}
             <br /><br />
+            <strong>Nombre de formations :</strong> {{ playlistformations|length }}<br /><br />
             <strong>description :</strong><br />
                 {{ playlist.description|nl2br }}
         </div>
